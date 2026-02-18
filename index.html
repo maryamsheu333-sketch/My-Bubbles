@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ramadan Mubarak Bubbles</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --deep-blue: #0A192F;
+            --soft-white: #F4F4F9;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            transition: background 1.5s ease;
+            background-color: var(--deep-blue);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bg-moon {
+            position: absolute;
+            top: 10%;
+            right: 10%;
+            font-size: 8rem;
+            filter: blur(2px) drop-shadow(0 0 20px var(--gold));
+            opacity: 0.15;
+            z-index: 1;
+            user-select: none;
+        }
+
+        .lantern {
+            position: absolute;
+            font-size: 2.5rem;
+            filter: drop-shadow(0 0 10px var(--gold));
+            z-index: 2;
+            animation: float 6s infinite ease-in-out;
+            opacity: 0.5;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+            50% { transform: translateY(-20px) rotate(5deg); opacity: 0.8; }
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--deep-blue);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: var(--gold);
+            transition: opacity 0.8s ease;
+        }
+
+        .card {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            background: rgba(10, 25, 47, 0.9);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--gold);
+            text-align: center;
+            backdrop-filter: blur(15px);
+            width: 85%;
+            max-width: 400px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+
+        h1 { color: var(--gold); margin: 0.5rem 0; font-weight: 300; letter-spacing: 2px; }
+        .bubbles-text { font-size: 1.2rem; color: var(--soft-white); opacity: 0.8; margin-top: 10px;}
+        .card-moon { font-size: 3.5rem; margin: 10px; display: block; filter: drop-shadow(0 0 10px var(--gold)); }
+        
+        .arrow-hint {
+            color: var(--gold);
+            font-size: 1.5rem;
+            margin-bottom: -5px;
+            animation: bounce 2s infinite;
+            display: block;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(8px);}
+            60% {transform: translateY(4px);}
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 110;
+        }
+
+        button:hover {
+            background: var(--gold);
+            color: var(--deep-blue);
+            box-shadow: 0 0 20px var(--gold);
+        }
+
+        .wish-container {
+            position: relative;
+            margin-top: 25px;
+            min-height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #wish { 
+            font-style: italic; 
+            color: var(--soft-white);
+            line-height: 1.6;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute;
+            width: 100%;
+        }
+
+        #dua-counter {
+            font-size: 0.7rem;
+            color: var(--gold);
+            margin-top: 10px;
+            letter-spacing: 2px;
+            opacity: 0.6;
+        }
+
+        .slide-out { opacity: 0; transform: translateX(-100px); }
+        .slide-in { opacity: 0; transform: translateX(100px); }
+        .center { opacity: 1; transform: translateX(0); }
+
+        footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            z-index: 60;
+            background: rgba(10, 25, 47, 0.5);
+            backdrop-filter: blur(5px);
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            color: var(--soft-white);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .footer-content {
+            opacity: 0.7;
+            animation: pulseGlow 3s infinite ease-in-out;
+            padding: 0 20px;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.5; text-shadow: 0 0 0px var(--gold); }
+            50% { opacity: 1; text-shadow: 0 0 10px var(--gold); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="overlay">
+    <span style="font-size: 5rem;">🌙</span>
+    <h2 style="margin-bottom: 30px; letter-spacing: 3px;">For My Bubbles</h2>
+    <p id="loading-text">Preparing your Ramadan Experience...</p>
+    <button id="start-btn" onclick="startExperience()" style="display:none;">Enter Experience</button>
+</div>
+
+<audio id="quranAudio" loop preload="auto">
+    <source src="https://server8.mp3quran.net/afs/055.mp3" type="audio/mpeg">
+</audio>
+
+<div class="bg-moon">🌙</div>
+<div class="lantern" style="top: 15%; left: 10%; animation-delay: 0s;">🪔</div>
+<div class="lantern" style="top: 70%; left: 15%; animation-delay: 2s;">🏮</div>
+<div class="lantern" style="top: 20%; right: 15%; animation-delay: 4s;">🪔</div>
+<div class="lantern" style="top: 75%; right: 10%; animation-delay: 1s;">🏮</div>
+
+<canvas id="canvas"></canvas>
+
+<div class="card" style="display:none;" id="mainCard">
+    <span class="card-moon">🕌</span>
+    <div class="bubbles-text">Hi Bubbles</div>
+    <h1>Ramadan Mubarak</h1>
+    
+    <div class="wish-container">
+        <div id="wish" class="center">May this month be full of barakah and peace for you. Open your heart to these prayers...</div>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <span class="arrow-hint">↓</span>
+        <button onclick="revealWish()">View Another Dua</button>
+        <div id="dua-counter">DUA 1 of 50</div>
+    </div>
+</div>
+
+<footer id="footer" style="display:none;">
+    <div class="footer-content">
+       From MARYAM SHEU With love & prayers, always • Ramadan 2026 Taqabalu Allahu minna wa minkum 🤍
+    </div>
+</footer>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const audio = document.getElementById('quranAudio');
+    const startBtn = document.getElementById('start-btn');
+    const loadingText = document.getElementById('loading-text');
+
+    audio.oncanplaythrough = function() {
+        startBtn.style.display = 'block';
+        loadingText.style.display = 'none';
+    };
+
+    setTimeout(() => {
+        startBtn.style.display = 'block';
+        loadingText.style.display = 'none';
+    }, 4000);
+
+    let stars = [];
+    const colors = ['#0A192F', '#1B1464', '#16213E', '#0F3460', '#1A1A2E'];
+
+    function startExperience() {
+        document.getElementById('overlay').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('mainCard').style.display = 'block';
+            document.getElementById('footer').style.display = 'block';
+        }, 800);
+
+        audio.volume = 0.4;
+        audio.play().catch(e => console.log("Audio play error"));
+
+        initStars();
+        animate();
+    }
+
+    function initStars() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = [];
+        for (let i = 0; i < 150; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2,
+                speed: Math.random() * 0.3 + 0.1
+            });
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        stars.forEach(s => {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+            s.y -= s.speed;
+            if (s.y < 0) s.y = canvas.height;
+        });
+        requestAnimationFrame(animate);
+    }
+
+    const wishes = [
+        "May your fasts be easy and your prayers be answered, Bubbles. ✨",
+        "I'm praying for your happiness at every Iftar this year. 🤲",
+        "May this Ramadan bring us closer to the Deen and to each other. 🌙",
+        "May your heart be as bright as the Laylatul Qadr moon. ⭐",
+        "May Allah shower His countless blessings upon you this holy month. 🕌",
+        "Wishing you a Ramadan filled with the light of the Quran. 📖",
+        "May your Taqwa grow stronger every single day. 🤍",
+        "Praying that Allah accepts every prostration and every dua you make. 🤲",
+        "May this month be a turning point for all the goodness you seek. ✨",
+        "Thinking of you in every Tahajjud prayer. May you be blessed. 🌙",
+        "May your home be filled with peace and your table with barakah. 🪔",
+        "May this Ramadan be the best one yet for your soul and health. 🤍",
+        "May the gates of Jannah be open for you and your family. ✨",
+        "Sending you strength for your fasts and peace for your heart, Bubbles. 🕊️",
+        "May Allah remove every worry from your heart this month. ✨",
+        "Wishing you a month of immense spiritual growth and clarity. 📖",
+        "May your Suhoor be filled with energy and your Iftar with gratitude. 🌙",
+        "May the light of Ramadan illuminate the darkest corners of your life. 🕯️",
+        "Praying that you find peace in every Sajdah you perform. 🤲",
+        "May your good deeds be multiplied a thousand times over. ✨",
+        "Wishing you health, wealth, and wisdom throughout this sacred time. 🤍",
+        "May Allah protect you from all harm and guide you to success. ⭐",
+        "May this Ramadan bring healing to your heart and mind. 🕊️",
+        "May the barakah of this month stay with you the entire year. 🌙",
+        "I pray that every dua you whisper is heard and granted. ✨",
+        "May you feel the presence of Allah in every moment of your day. 🤲",
+        "Wishing you a Ramadan full of smiles and sweet memories. 🕌",
+        "May your character reflect the beauty of the Sunnah. 🤍",
+        "May you find strength in your patience and joy in your worship. ✨",
+        "Praying for your safety and protection during this holy month. 🕊️",
+        "May Allah grant you the sweetness of Iman in your heart. 📖",
+        "May this month be the start of your best chapter yet. ⭐",
+        "Wishing you the courage to let go of what weighs you down. ✨",
+        "May your fast be a shield for you in this life and the next. 🌙",
+        "May your soul be purified and your spirit be lifted. 🤍",
+        "Praying that you are surrounded by love and kindness always. ✨",
+        "May Allah open the doors of opportunity and success for you. 🕌",
+        "Wishing you a heart that is always content and grateful. 🤲",
+        "May you witness the beauty of Laylatul Qadr with a pure heart. ⭐",
+        "May your sins be forgiven and your rank be elevated. 📖",
+        "Sending you vibes of peace, love, and light this Ramadan. 🕊️",
+        "May your table never be empty and your heart never be lonely. 🪔",
+        "Wishing you a month of beautiful reflections and deep prayers. ✨",
+        "May Allah grant you a long, healthy, and prosperous life. 🤍",
+        "May your journey towards the Deen be easy and rewarding. 🌙",
+        "Praying that every tear you've shed is replaced with a thousand smiles. ✨",
+        "May the blessings of Ramadan descend upon your home like rain. 🕌",
+        "Wishing you a peaceful mind and a focused heart in prayer. 🤲",
+        "May your fasts bring you closer to the Almighty every day. ⭐",
+        "I am so grateful to share the spirit of this month with you, Bubbles. 🤍"
+    ];
+
+    let currentDuaIndex = 0;
+
+    function revealWish() {
+        const wishBox = document.getElementById('wish');
+        const counterBox = document.getElementById('dua-counter');
+        
+        wishBox.classList.remove('center');
+        wishBox.classList.add('slide-out');
+        
+        setTimeout(() => {
+            wishBox.classList.remove('slide-out');
+            wishBox.classList.add('slide-in');
+            
+            currentDuaIndex = (currentDuaIndex + 1) % wishes.length;
+            wishBox.innerText = wishes[currentDuaIndex];
+            counterBox.innerText = `DUA ${currentDuaIndex + 1} of ${wishes.length}`;
+            
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            document.body.style.backgroundColor = randomColor;
+
+            setTimeout(() => {
+                wishBox.classList.remove('slide-in');
+                wishBox.classList.add('center');
+            }, 50);
+            
+        }, 600);
+    }
+
+    window.addEventListener('resize', initStars);
+</script>
+
+</body>
+</html>
